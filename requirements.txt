@@ -40,3 +40,11 @@ python-json-logger>=2.0.7
 
 # Type hints
 typing-extensions>=4.7.0
+
+# Dashboard & Visualization
+streamlit>=1.28.0
+plotly>=5.17.0
+altair>=5.0.0
+
+# Auto-refresh helper for Streamlit
+streamlit-autorefresh>=0.1.0

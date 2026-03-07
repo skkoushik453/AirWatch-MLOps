@@ -45,7 +45,25 @@ pip install -r requirements.txt
 cp .env.example .env
 # Edit .env with your database credentials
 ```
+### Frontend Dashboard
+```bash
+# Install dashboard dependencies (already in requirements)
+pip install streamlit plotly streamlit-autorefresh
 
+# Ensure database connection env var is set (DATABASE_URL or DB_HOST/etc)
+# Example from Supabase is stored in .env, load with:
+#   export $(grep -v '^#' .env | xargs)
+
+# Run the backend services first (in separate terminals)
+& .\gpu_env\Scripts\Activate.ps1
+python data_producer/producer.py   # start producer
+python stream_processor/processor.py   # start processor
+python api/main.py   # start API server (port 8000)
+
+# Then run the Streamlit frontend
+streamlit run frontend/dashboard.py
+# Open http://localhost:8501
+```
 ### Start All Services
 
 ```bash
@@ -146,12 +164,32 @@ Open **http://localhost:8000/docs** for Swagger UI with try-it-out feature.
 
 ### Monitoring & Dashboard
 
+**🎨 Streamlit Dashboard (Recommended)**
+```bash
+# Install Streamlit (if not already installed)
+pip install streamlit plotly
+
+# Launch interactive dashboard
+streamlit run streamlit_dashboard.py
+
+# Open http://localhost:8501 in your browser
+```
+
+**Features:**
+- 📈 Live PM2.5 timeseries visualization
+- 📍 Top locations by average PM2.5
+- 🔮 Model prediction tester
+- 📊 Real-time system metrics
+- ⚠️ Drift score monitoring
+- 🎯 Model version tracking
+
+**MLflow & Advanced Monitoring**
 ```bash
 # View MLflow models
 mlflow ui --backend-store-uri ./mlruns
 # Open http://localhost:5000
 
-# Real-time monitoring
+# Real-time monitoring (advanced)
 python mlops_dashboard.py
 
 # Check drift detection status
@@ -247,6 +285,7 @@ d:\ml_pipeline\
 ├── verify_all.py                     # Comprehensive 7-test verification suite
 ├── compare_models.py                 # Model version comparison tool
 ├── run_all.py                        # Master pipeline runner
+├── streamlit_dashboard.py            # 🎨 Interactive Streamlit dashboard
 ├── mlops_dashboard.py                # Real-time monitoring dashboard
 │
 ├── mlruns/                           # MLflow tracking directory
@@ -417,7 +456,11 @@ Coming soon: Containerized setup for easier deployment.
 **Common Commands:**
 
 ```bash
-# Start everything
+# 🎨 START STREAMLIT DASHBOARD (Recommended)
+streamlit run streamlit_dashboard.py
+# Open http://localhost:8501
+
+# Start all backend services
 python run_all.py
 
 # Verify status
@@ -426,11 +469,11 @@ python verify_all.py
 # Train new model
 python model_training/train.py
 
-# View models
+# View MLflow models
 mlflow ui --backend-store-uri ./mlruns
 
-# Test API
-curl http://localhost:8000/docs
+# Interactive API testing
+# Open http://localhost:8000/docs
 ```
 
 **Need Help?**
